@@ -1,1 +1,22 @@
-Welcome to the aasdd wiki!
+# Ability-Anchored Spec-Driven Development — Wiki
+
+Welcome to the wiki for [Ability-Anchored Spec-Driven Development (AASDD)](https://github.com/smithyai/aasdd) — a spec-driven methodology for building software from language-agnostic specifications structured around **abilities**.
+
+> The specification is the single source of truth. Implementation follows.
+
+---
+
+## Pages
+
+- [Why "Abilities"](Why-Abilities) — Why this term instead of component, service, or module
+- [What AASDD Is Not](What-AASDD-Is-Not) — Common misconceptions and boundaries
+- [Using Agents](Using-Agents) — Spec authoring vs. spec-driven implementation
+- [Authoring Specs with Agents](Authoring-Specs-with-Agents) — Why one-pass generation fails and how to work iteratively
+- [From Spec to Implementation](From-Spec-to-Implementation) — How a completed spec translates to working code
+
+---
+
+## Quick Links
+
+- [README](https://github.com/smithyai/aasdd#readme) — Document index (METHODOLOGY.md, CONVENTIONS.md, IMPLEMENTATION.md)
+- [LICENSE](https://github.com/smithyai/aasdd/blob/main/LICENSE)
