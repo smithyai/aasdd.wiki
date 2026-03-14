@@ -13,6 +13,7 @@ Welcome to the wiki for [Ability-Anchored Spec-Driven Development (AASDD)](https
 - [Using Agents](Using-Agents) — Spec authoring vs. spec-driven implementation
 - [Authoring Specs with Agents](Authoring-Specs-with-Agents) — Why one-pass generation fails and how to work iteratively
 - [From Spec to Implementation](From-Spec-to-Implementation) — How a completed spec translates to working code
+- [Drift](Drift) — When implementation diverges from or exceeds the spec
 
 ---
 

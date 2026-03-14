@@ -6,6 +6,7 @@
 - [Using Agents](Using-Agents)
 - [Authoring Specs with Agents](Authoring-Specs-with-Agents)
 - [From Spec to Implementation](From-Spec-to-Implementation)
+- [Drift](Drift)
 
 ---
 
