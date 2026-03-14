@@ -10,7 +10,11 @@ A structured representation is valid if:
 - **Round-tripping** produces an identical result: structured → markdown → structured yields the same structured output.
 - The structured form captures every construct the markdown form does: spec metadata, abilities (including nesting), concepts (including domains and enums), decisions, scenarios, state machines, invariants, failure modes, idempotency, and visualizations.
 
-AASDD does not prescribe a schema. The JSON below is produced by [aasdd-cli](https://github.com/smithyai/aasdd-cli) — any schema that satisfies the requirements above is equally valid.
+AASDD does not prescribe a schema. The JSON below is produced by [aasdd-cli](https://github.com/smithyai/aasdd-cli) — any schema that satisfies the requirements above is equally valid. Tooling that operates on the structured form must be able to round-trip: structured → markdown → structured must produce an identical result.
+
+## Why markdown is canonical
+
+Agents consume specs in their markdown form directly. A well-structured markdown document — headings, prose, tables — is not a limitation compared to JSON; it is an advantage. Agents parse and reason over natural language far more reliably than they navigate deeply nested objects with opaque keys. A spec written in prose with clear section structure gives an agent the same information as a JSON schema, plus the semantic context that makes it unambiguous. The formatting conventions in [CONVENTIONS.md](https://github.com/smithyai/aasdd/blob/main/CONVENTIONS.md) exist precisely to make specs both human-readable and agent-consumable without sacrificing either.
 
 ## JSON
 

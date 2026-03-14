@@ -53,3 +53,9 @@ The same cycle applies when a gap surfaces during or after implementation — a 
 3. **Then follow the normal cycle.** Update contracts → update tests → update implementation.
 
 The key discipline: do not patch the implementation first and update the spec later. A gap discovered in implementation is spec work, not implementation work.
+
+## Tracking spec versions
+
+Implementations should pin to a `major.minor.x` spec version (e.g. `1.2.x`) to record which contract they target. Patch bumps carry no behavioral change — the only thing that may need updating is non-behavioral documentation (code comments, READMEs, or other prose that quotes the spec). Minor bumps add new abilities or types; major bumps are breaking. Both require an explicit implementation decision to adopt.
+
+The `**AASDD:**` field in `spec.md` records which version of the AASDD methodology the spec was written against. Tooling can use this field to select the correct rule set when verifying or scaffolding a spec.
