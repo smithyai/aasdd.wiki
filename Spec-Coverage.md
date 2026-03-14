@@ -1,6 +1,16 @@
-# Drift
+# Spec Coverage
 
-Drift is when the implementation diverges from the spec — either doing something different than the spec says, or doing more than the spec says. It is distinct from incomplete implementation: an ability that hasn't been built yet is simply unfinished work. Drift is about code that exists but doesn't match the spec that governs it.
+Spec coverage is the complete picture of how faithfully an implementation reflects its spec. Every spec construct — an input, an output, an invariant, a failure mode, a concept field — falls into one of three states:
+
+- **Correctly implemented:** the construct exists in the implementation and satisfies its spec-derived test
+- **Drifted:** the construct has an implementation, but it doesn't match what the spec says
+- **Unimplemented:** the construct has no implementation at all
+
+These states are mutually exclusive and exhaustive. Understanding which constructs are in which state — and why — is the basis for assessing how production-ready an implementation is.
+
+## Drift
+
+Drift is when the implementation diverges from the spec — either doing something different than the spec says, or doing more than the spec says. It is distinct from incomplete implementation: an ability that hasn't been built yet is unimplemented, not drifted. Drift is specifically about code that exists but doesn't match the spec that governs it.
 
 ## What drift looks like
 
@@ -34,30 +44,48 @@ The resolution depends on which side is right.
 
 The one resolution that is never correct: updating the spec to describe what the implementation happens to do, without evaluating whether what the implementation does is actually right. A spec written to match existing code is not a spec. It's a post-hoc description with no design authority.
 
-## Measuring drift
+## Unimplemented
+
+A spec construct is unimplemented when no corresponding implementation exists. This is not drift — it is work that hasn't been done yet. The distinction matters: drift requires a decision (which side is right?), while unimplemented simply requires completing the work.
+
+Unimplemented constructs are immediately visible from the spec. Because every spec construct has a test obligation, an unimplemented construct also has no test — meaning the absence shows up directly in test coverage. The spec tells you exactly what is missing without requiring any inspection of the codebase.
+
+In practice, AASDD enables ability-by-ability implementation precisely because unimplemented is a well-defined state. An ability whose upstream dependencies are unimplemented simply waits. There is no ambiguity about what remains.
+
+## Measuring coverage
 
 Drift is quantifiable, but the right unit isn't "features." A single feature might add several abilities, each with inputs, outputs, invariants, and failure modes. Another feature might add only one ability with one failure mode. Counting features collapses that difference.
 
-The natural unit is the spec construct: an input, an output, an invariant, a failure mode, a concept field. Each construct either has a matching, correctly behaving implementation counterpart or it doesn't. The spec is finite and enumerable — which means drift is directly computable from it.
+The natural unit is the spec construct: an input, an output, an invariant, a failure mode, a concept field. The spec is finite and enumerable — which means all three coverage states are directly computable from it.
 
-The two forms of drift are orthogonal and should be measured separately.
+Each state has a score:
 
-**Divergence drift** measures how much of the spec the implementation gets wrong:
+$$C = \frac{|\text{correctly implemented constructs}|}{|\text{total spec constructs}|}$$
 
 $$D_{diverge} = \frac{|\text{spec constructs whose implementation doesn't match}|}{|\text{total spec constructs}|}$$
 
-This is the more tractable measure. The spec is the enumerable side — you walk every construct and check whether the implementation satisfies it. AASDD already makes this computable: every spec construct has a test obligation, and a failing spec-derived test is a counted divergence. Test pass rate against spec-derived tests is a direct proxy for $1 - D_{diverge}$.
+$$U = \frac{|\text{spec constructs with no implementation}|}{|\text{total spec constructs}|}$$
 
-**Excess drift** measures how much of the implementation has no spec coverage:
+These are exhaustive:
+
+$$C + D_{diverge} + U = 1$$
+
+A complete, perfectly faithful implementation has $C = 1$ and $D_{diverge} = U = 0$. The identity means that given any two of the three values, the third is known — and since $U$ and $D_{diverge}$ are both derivable from the spec alone (via test results and missing implementations respectively), the full picture is always available without instrumenting the codebase separately.
+
+**Divergence drift** is the more tractable of the two failure states to compute. The spec is the enumerable side — you walk every construct and check whether the implementation satisfies it. AASDD already makes this computable: every spec construct has a test obligation, and a failing spec-derived test is a counted divergence. Test pass rate against spec-derived tests is a direct proxy for $1 - D_{diverge} - U$ (i.e., $C$).
+
+There is a fourth measure that operates on a different denominator — **excess drift**, which measures how much implementation exists with no spec counterpart at all:
 
 $$D_{excess} = \frac{|\text{implementation constructs with no spec counterpart}|}{|\text{total implementation constructs}|}$$
 
-This is harder to compute because "implementation constructs" are not naturally enumerable from code the way spec constructs are from markdown. There is no structural guarantee that an arbitrary codebase maps its units back to spec constructs. Two approaches make this tractable: explicit annotation in the implementation (each function or method tagged with the spec construct it implements), or a constrained implementation convention where implementation units map one-to-one to spec units by structure. Without one of those, excess drift requires a human to trace behavior back to spec — it cannot be fully automated.
+This is harder to compute because "implementation constructs" are not naturally enumerable from code the way spec constructs are from markdown. Two approaches make this tractable: explicit annotation in the implementation (each function or method tagged with the spec construct it implements), or a constrained implementation convention where implementation units map one-to-one to spec units by structure. Without one of those, excess drift requires a human to trace behavior back to spec — it cannot be fully automated.
 
-A system with $D_{diverge} = 0$ and $D_{excess} = 0$ is in complete agreement with its spec. These scores move independently: an implementation can perfectly match every spec construct it implements while still doing a large amount of additional unspecced work, or it can have no excess behavior while diverging from spec on half its constructs. They are different problems with different resolutions.
+$D_{excess}$ is independent of $C$, $D_{diverge}$, and $U$ — a system can have $C = 1$, $D_{diverge} = 0$, and $U = 0$ (perfect spec coverage) while still having high excess drift if the implementation does a large amount of additional unspecced work.
 
-## Drift and agents
+## Agents and spec coverage
 
 When using an agent for spec-driven implementation, drift is a review obligation, not an edge case. Check the agent's output against the spec directly — types, field names, failure mode conditions, invariant assertions. Treat any implementation behavior not traceable to a spec construct as suspect. If the agent added it and the spec doesn't cover it, either remove it or update the spec first.
+
+Unimplemented constructs are equally important to track when working with agents. An agent that implements a subset of an ability's failure modes without flagging the omission leaves gaps that look like complete work. Always verify the full set of spec constructs is accounted for, not just the ones the agent happened to implement.
 
 See [From Spec to Implementation](From-Spec-to-Implementation) for the full development cycle.
