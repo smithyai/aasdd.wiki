@@ -7,6 +7,7 @@
 - [Authoring Specs with Agents](Authoring-Specs-with-Agents)
 - [From Spec to Implementation](From-Spec-to-Implementation)
 - [Spec Coverage](Spec-Coverage)
+- [Structured Representations](Structured-Representations)
 
 ---
 

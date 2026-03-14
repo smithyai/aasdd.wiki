@@ -7,7 +7,7 @@ The agent helps write or refine the spec itself — `spec.md`, `ability.md`, `co
 **When to use:** Any time the spec itself is the thing being changed — drafting from scratch, iterating on an incomplete design, or evolving an existing spec to reflect new requirements.
 
 - **Drafting:** Design decisions are open. The spec is a working document; anything can change.
-- **Evolving a Stable spec:** Every change has a semver consequence. Changes must not silently break the existing contract.
+- **Evolving a spec at `1.0.0` or above:** Every change has a semver consequence. Changes must not silently break the existing contract.
 
 **What makes this work:** The structured markdown format defined in [CONVENTIONS.md](https://github.com/smithyai/aasdd/blob/main/CONVENTIONS.md) gives the agent unambiguous templates to fill in. Every file type has a canonical structure — the agent doesn't need to invent format, only content. Feed the agent the relevant templates and existing spec files as context, then ask it to draft or update specific artifacts.
 

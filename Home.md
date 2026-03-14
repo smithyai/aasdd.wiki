@@ -12,6 +12,7 @@ Welcome to the wiki for [Ability-Anchored Spec-Driven Development (AASDD)](https
 - [Authoring Specs with Agents](Authoring-Specs-with-Agents) — Why one-pass generation fails and how to work iteratively
 - [From Spec to Implementation](From-Spec-to-Implementation) — How a completed spec translates to working code
 - [Spec Coverage](Spec-Coverage) — Drift, unimplemented constructs, and how to measure both
+- [Structured Representations](Structured-Representations) — JSON and YAML equivalents of a markdown spec
 
 ---
 

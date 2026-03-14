@@ -10,13 +10,13 @@ These states are mutually exclusive and exhaustive. Understanding which construc
 
 Drift is when the implementation diverges from the spec — either doing something different than the spec says, or doing more than the spec says. It is distinct from incomplete implementation: an ability that hasn't been built yet is unimplemented, not drifted. Drift is specifically about code that exists but doesn't match the spec that governs it.
 
-## What drift looks like
+### What drift looks like
 
 **Implementation does more than the spec says.** An ability that modifies shared state the spec doesn't mention. A failure mode that silently swallows an error the spec requires to surface. A retry loop added during implementation because it seemed prudent. Extra validation on an input field the spec doesn't constrain. None of these are wrong on their face — but none of them are covered by the spec, which means they have no test obligation, no invariants, and no failure mode contract. They are behavior the spec cannot verify.
 
 **Implementation does something different than the spec says.** An output field named or typed differently than the concept definition. A failure mode condition that doesn't match the spec — triggering on slightly different inputs, or returning a different shape. An invariant that silently holds most of the time but fails at an edge case the spec explicitly covers. This is the more dangerous form: the implementation appears to satisfy the spec but doesn't.
 
-## Why drift is a spec correctness problem
+### Why drift is a spec correctness problem
 
 The spec is the authority. Tests are derived from the spec. Invariants, failure modes, and output types are all test obligations — and they're test obligations because they appear in the spec, not because someone independently decided to test them. When the implementation drifts from the spec, two things break simultaneously:
 
@@ -24,7 +24,7 @@ The spec is the authority. Tests are derived from the spec. Invariants, failure 
 
 2. **The spec can no longer be trusted as a source of truth.** Drift turns the spec into documentation of what the system *approximately* does, not what it *actually* does. Every downstream decision made using the spec — integration contracts, new abilities that depend on this one's outputs, acceptance criteria — inherits that inaccuracy.
 
-## How drift happens
+### How drift happens
 
 The most common cause is implementation-time judgment. An implementer discovers that the spec's approach doesn't quite work, finds a fix, ships it, and means to update the spec later. Later doesn't come, or the spec update is written to retroactively justify what the code does rather than to actually evolve the design. The result is a spec that describes a system that no longer exists.
 
@@ -32,7 +32,7 @@ Agent-assisted implementation is a particularly common source of drift. An agent
 
 Drift also accumulates through small decisions: a renamed field, a slightly different error message, a response shape that technically satisfies the type but doesn't match the concept definition. Each instance is individually minor. Cumulatively, they mean the implementation and spec describe different systems.
 
-## How to resolve drift
+### How to resolve drift
 
 The resolution depends on which side is right.
 
