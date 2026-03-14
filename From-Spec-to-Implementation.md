@@ -1,4 +1,4 @@
-A stable spec is a complete implementation contract. Abilities have typed inputs and outputs. Concepts define every type those abilities use. Invariants state what must always hold. Failure modes enumerate what can go wrong and exactly how it responds. The spec is the authority — implementation follows from it, and ambiguity is a signal that the spec needs more work, not that the implementer should guess.
+A complete spec is a complete implementation contract. Abilities have typed inputs and outputs. Concepts define every type those abilities use. Invariants state what must always hold. Failure modes enumerate what can go wrong and exactly how it responds. The spec is the authority — implementation follows from it, and ambiguity is a signal that the spec needs more work, not that the implementer should guess.
 
 ## Abilities are black boxes
 
@@ -19,6 +19,16 @@ Concept types are a code prerequisite: when writing code for an ability, the typ
 Some inputs require choosing a technology to acquire them: a model that scores content, a queue that receives messages, a store that persists state. These are not abilities — they are capabilities the runtime provides. The spec does not implement them; it assumes them.
 
 But without them, no ability that depends on them is testable. The solution is an abstract interface per capability, defined before any ability that uses it. At least one concrete implementation must exist before the ability goes to production. Test doubles satisfy unit tests but do not substitute for the real implementation — they test behavior against a contract, not the integration.
+
+## Decisions narrow the implementation space
+
+Every root-level ability that receives input from outside the system needs a transport decision — HTTP, gRPC, CLI, queue, or otherwise. The spec defines what data crosses the boundary; the decision defines how. Once recorded, a decision is a binding constraint: choosing gRPC eliminates languages and runtimes that can't support it.
+
+Decisions live at the spec root (`decisions/`) because they often apply to multiple abilities. A single HTTP decision can cover every root-level ability in the spec. Each `decision.md` has three sections — Context, Requirement, and Decision — and the decision itself should be a short, concrete statement: "HTTP," "gRPC with a unary RPC," "CLI with positional arguments."
+
+All decisions must be mutually compatible. If two decisions point toward Python but a third rules it out, Python is off the table. Incompatible decisions are a spec-level error and must be resolved before implementation begins.
+
+Decisions interact directly with infrastructure layers. A transport decision determines the concrete interface an ability exposes — the abstract interface comes from the spec's contract, but the decision determines the technology behind it. Implement the abstract interface first, then the concrete adapter that satisfies the decision. This keeps ability code testable without the real transport layer running.
 
 ## The spec as test oracle
 
