@@ -1,5 +1,3 @@
-# Using Agents
-
 Agents interact with AASDD in two distinct modes. Mixing them up leads to poor results — an agent that treats spec authoring like implementation will write code prematurely; one that treats implementation like spec authoring will drift from the contract.
 
 ## Mode 1: Spec authoring

@@ -1,5 +1,3 @@
-# What AASDD Is Not
-
 **Not a runtime architecture.** The spec says nothing about processes, threads, containers, or deployment topology. An ability might map to a function or a microservice — the spec doesn't prescribe either. Runtime shape is an implementation decision.
 
 **Not an external API specification.** Abilities are internal decomposition units, not HTTP endpoints or wire protocols. External API specs (OpenAPI, GraphQL schemas, etc.) are separate artifacts that may be informed by the spec but are not part of it.

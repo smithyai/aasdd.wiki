@@ -1,5 +1,3 @@
-# Spec Coverage
-
 Spec coverage is the complete picture of how faithfully an implementation reflects its spec. Every spec construct — an input, an output, an invariant, a failure mode, a concept field — falls into one of three states:
 
 - **Correctly implemented:** the construct exists in the implementation and satisfies its spec-derived test

@@ -1,5 +1,3 @@
-# Authoring Specs with Agents
-
 Asking an agent to produce a complete spec for a complex system in one pass is the most common way to get a spec that looks right but isn't. The problem isn't the agent — it's the task framing. Spec authoring is not generation; it's design. And design can't be done in one shot.
 
 ## Why one-pass generation fails

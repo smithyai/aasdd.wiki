@@ -1,5 +1,3 @@
-# From Spec to Implementation
-
 A stable spec is a complete implementation contract. Abilities have typed inputs and outputs. Concepts define every type those abilities use. Invariants state what must always hold. Failure modes enumerate what can go wrong and exactly how it responds. The spec is the authority — implementation follows from it, and ambiguity is a signal that the spec needs more work, not that the implementer should guess.
 
 ## Abilities are black boxes

@@ -1,5 +1,3 @@
-# Why "Abilities"
-
 Traditional decomposition terms carry implementation baggage:
 
 - **Component** implies a UI or plugin architecture

@@ -1,5 +1,3 @@
-# Ability-Anchored Spec-Driven Development — Wiki
-
 Welcome to the wiki for [Ability-Anchored Spec-Driven Development (AASDD)](https://github.com/smithyai/aasdd) — a spec-driven methodology for building software from language-agnostic specifications structured around **abilities**.
 
 > The specification is the single source of truth. Implementation follows.
