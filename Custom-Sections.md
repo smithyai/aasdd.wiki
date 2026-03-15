@@ -60,9 +60,9 @@ A decision file might link to supporting material:
 A concept file might note changes to a type across spec versions:
 
 ````markdown
-### Migration from v1
+### Migration from v4 to v5
 
-In v1, `status` was a free-text field. In v2, it is an enum. Implementations migrating from v1 should map unrecognized status values to `Unknown`.
+In v4, `status` was a free-text field. In v5, it is an enum. Implementations migrating from v4 should map unrecognized status values to `Unknown`.
 ````
 
 ## What custom sections are not
