@@ -8,7 +8,7 @@ A structured representation is valid if:
 
 - The conversion between structured and markdown is **lossless** — no spec construct is dropped, renamed, or reordered.
 - **Round-tripping** produces an identical result: structured → markdown → structured yields the same structured output.
-- The structured form captures every construct the markdown form does: spec metadata, abilities (including nesting), concepts (including domains and enums), decisions, scenarios, state machines, invariants, failure modes, idempotency, and visualizations.
+- The structured form captures every construct the markdown form does: spec metadata, abilities (including nesting), concepts (including domains and enums), decisions, scenarios, state machines, invariants, failure modes, idempotency, and custom sections.
 
 AASDD does not prescribe a schema. The JSON below is produced by [aasdd-cli](https://github.com/smithyai/aasdd-cli) — any schema that satisfies the requirements above is equally valid. Tooling that operates on the structured form must be able to round-trip: structured → markdown → structured must produce an identical result.
 
@@ -33,7 +33,6 @@ The link-checker spec exported by `aasdd export`:
   ],
   "abilities": [
     {
-      "path": "abilities/check-document/ability.md",
       "heading": "CheckDocument",
       "purpose": "Extracts all links from a document and verifies each one, returning a full report.",
       "inputs": {
@@ -82,10 +81,8 @@ The link-checker spec exported by `aasdd export`:
           }
         ]
       },
-      "visualization": "graph TD\n    D[\"Document\"] --> EL[\"ExtractLinks\"]\n    EL -->|\"list of Link\"| VL[\"VerifyLink\"]\n    VL -->|\"list of LinkResult\"| R[\"DocumentReport\"]\n    click EL \"extract-links/\"\n    click VL \"verify-link/\"",
       "sub_abilities": [
         {
-          "path": "abilities/check-document/extract-links/ability.md",
           "heading": "ExtractLinks",
           "purpose": "Parses a document and returns all unique links found within it.",
           "inputs": {
@@ -136,7 +133,6 @@ The link-checker spec exported by `aasdd export`:
           }
         },
         {
-          "path": "abilities/check-document/verify-link/ability.md",
           "heading": "VerifyLink",
           "purpose": "Checks whether a single link is reachable and returns its status.",
           "inputs": {
@@ -190,7 +186,6 @@ The link-checker spec exported by `aasdd export`:
   ],
   "concepts": [
     {
-      "path": "concepts/document/concept.md",
       "heading": "Document domain",
       "intro": "Types representing the input document and the links it contains.",
       "types": [
@@ -235,7 +230,6 @@ The link-checker spec exported by `aasdd export`:
       ]
     },
     {
-      "path": "concepts/results/concept.md",
       "heading": "Results domain",
       "intro": "Types representing the outcome of link verification.",
       "types": [
@@ -331,7 +325,6 @@ The link-checker spec exported by `aasdd export`:
   ],
   "decisions": [
     {
-      "path": "decisions/document-transport/decision.md",
       "heading": "DocumentTransport",
       "context": "`CheckDocument` accepts a `Document` as its root-level input. That document must arrive from outside the system, which requires choosing a transport mechanism.",
       "requirement": "The implementation must provide a way for a caller to submit a `Document` and receive back a `DocumentReport`.",
@@ -359,8 +352,7 @@ invariants:
   - The report's total count equals the number of unique links in the document.
 
 abilities:
-  - path: abilities/check-document/ability.md
-    heading: CheckDocument
+  - heading: CheckDocument
     purpose: >-
       Extracts all links from a document and verifies each one,
       returning a full report.
@@ -385,16 +377,8 @@ abilities:
         - Failure: "`UnparsableDocument`"
           Condition: The document content cannot be parsed to extract links.
           Effect: Error propagated to caller.
-    visualization: >-
-      graph TD
-          D["Document"] --> EL["ExtractLinks"]
-          EL -->|"list of Link"| VL["VerifyLink"]
-          VL -->|"list of LinkResult"| R["DocumentReport"]
-          click EL "extract-links/"
-          click VL "verify-link/"
     sub_abilities:
-      - path: abilities/check-document/extract-links/ability.md
-        heading: ExtractLinks
+      - heading: ExtractLinks
         purpose: Parses a document and returns all unique links found within it.
         inputs:
           headers: [Name, Type, Description]
@@ -417,8 +401,7 @@ abilities:
             - Failure: "`UnparsableDocument`"
               Condition: The document content cannot be parsed.
               Effect: Error propagated to caller.
-      - path: abilities/check-document/verify-link/ability.md
-        heading: VerifyLink
+      - heading: VerifyLink
         purpose: Checks whether a single link is reachable and returns its status.
         inputs:
           headers: [Name, Type, Description]
@@ -442,8 +425,7 @@ abilities:
               Effect: "Returns a result with status `Unreachable`."
 
 concepts:
-  - path: concepts/document/concept.md
-    heading: Document domain
+  - heading: Document domain
     intro: Types representing the input document and the links it contains.
     types:
       - name: Document
@@ -465,8 +447,7 @@ concepts:
               Type: text
               Description: The URL string.
 
-  - path: concepts/results/concept.md
-    heading: Results domain
+  - heading: Results domain
     intro: Types representing the outcome of link verification.
     types:
       - name: LinkStatus
@@ -515,8 +496,7 @@ concepts:
               Description: "Number of links with status `Unreachable`."
 
 decisions:
-  - path: decisions/document-transport/decision.md
-    heading: DocumentTransport
+  - heading: DocumentTransport
     context: >-
       `CheckDocument` accepts a `Document` as its root-level input.
       That document must arrive from outside the system, which requires
@@ -535,5 +515,6 @@ decisions:
 - **Tables preserve their markdown structure** — `headers` and `rows` arrays mirror the original table columns, including backtick-wrapped identifiers and relative-path type links.
 - **Sub-abilities nest** under `sub_abilities`, mirroring the directory hierarchy.
 - **Enum types** use a Value/Meaning table instead of a Name/Type/Description properties table — the same distinction the markdown templates make.
-- **Visualizations** are stored as raw Mermaid strings.
+- **Custom sections** are preserved by `aasdd-cli` as an array of `{heading, content}` objects, maintaining round-trip fidelity for author-defined sections. Other tooling may handle them differently.
 - **Scenarios and state machines** would appear as additional top-level arrays when present. The link-checker spec has neither. See the [content-moderation](https://github.com/smithyai/aasdd/tree/main/examples/content-moderation) example for a spec with both.
+- **Paths are not stored** in the structured form — they are reconstructed from headings during import (PascalCase heading → kebab-case directory name).

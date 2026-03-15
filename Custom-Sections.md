@@ -1,0 +1,72 @@
+Any spec file (`spec.md`, `ability.md`, `concept.md`, `scenario.md`, `state-machine.md`, `decision.md`) may include additional `###` sections after all required and recognized optional sections. These are **custom sections** — the methodology does not define, interpret, or enforce them.
+
+## Rules
+
+Custom sections follow two rules:
+
+1. **Position.** They must appear after all required and recognized optional sections. A custom section interleaved with required sections violates the file templates defined in [CONVENTIONS.md](https://github.com/smithyai/aasdd/blob/main/CONVENTIONS.md), which fix section order.
+2. **No methodology semantics.** The methodology does not define, interpret, or enforce them. How tooling handles custom sections is up to the tooling — [aasdd-cli](https://github.com/smithyai/aasdd-cli) preserves them as raw markdown during round-trip operations, but other parsers are free to map them to structured data, ignore them, or handle them however they choose.
+
+Beyond this, custom sections have no constraints — name them anything, put any markdown content in them.
+
+## When to use them
+
+Custom sections are for supplementary material that is useful alongside the spec but carries no methodology semantics. Common uses:
+
+### Figures and diagrams
+
+An ability with sub-abilities may benefit from a diagram showing the data flow:
+
+````markdown
+### Decomposition
+
+```mermaid
+graph TD
+    D["Document"] --> EL["ExtractLinks"]
+    EL -->|"list of Link"| VL["VerifyLink"]
+    VL -->|"list of LinkResult"| R["DocumentReport"]
+    click EL "extract-links/"
+    click VL "verify-link/"
+```
+````
+
+This is not a methodology construct — it is a visual aid. The spec's authority comes from the ability contracts and directory structure, not from diagrams. But diagrams are useful for orientation, and custom sections give them a home.
+
+### Implementation notes
+
+An ability spec might include notes about implementation considerations that don't affect the contract:
+
+````markdown
+### Notes
+
+The `--verbose` and `--progress` flags inherited from the root command have no effect on `export`.
+````
+
+Notes like this are context for implementers — they do not define inputs, outputs, invariants, or failure modes.
+
+### External references
+
+A decision file might link to supporting material:
+
+````markdown
+### References
+
+- [gRPC Performance Best Practices](https://grpc.io/docs/guides/performance/)
+- Internal ADR-0042: Transport selection criteria
+````
+
+### Migration guidance
+
+A concept file might note changes to a type across spec versions:
+
+````markdown
+### Migration from v1
+
+In v1, `status` was a free-text field. In v2, it is an enum. Implementations migrating from v1 should map unrecognized status values to `Unknown`.
+````
+
+## What custom sections are not
+
+Custom sections do not replace required sections. If information belongs in an invariant, a failure mode, or a type definition, it must go there — not in a custom section. A custom section with behavioral rules that should be invariants is a spec that is incomplete, not a spec that uses custom sections well.
+
+Custom sections also do not carry test obligations. The methodology defines test obligations for invariants, failure modes, scenarios, and idempotency. Nothing in a custom section generates a test.

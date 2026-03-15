@@ -5,8 +5,10 @@
 - [What AASDD Is Not](What-AASDD-Is-Not)
 - [Using Agents](Using-Agents)
 - [Authoring Specs with Agents](Authoring-Specs-with-Agents)
+- [Iterative Decomposition](Iterative-Decomposition)
 - [From Spec to Implementation](From-Spec-to-Implementation)
 - [Spec Coverage](Spec-Coverage)
+- [Custom Sections](Custom-Sections)
 - [Structured Representations](Structured-Representations)
 
 ---
