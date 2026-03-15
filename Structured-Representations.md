@@ -16,17 +16,11 @@ AASDD does not prescribe a schema. Any schema that satisfies the requirements ab
 
 Agents consume specs in their markdown form directly. A well-structured markdown document — headings, prose, tables — is not a limitation compared to JSON; it is an advantage. Agents parse and reason over natural language far more reliably than they navigate deeply nested objects with opaque keys. A spec written in prose with clear section structure gives an agent the same information as a JSON schema, plus the semantic context that makes it unambiguous. The formatting conventions in [CONVENTIONS.md](https://github.com/smithyai/aasdd/blob/main/CONVENTIONS.md) exist precisely to make specs both human-readable and agent-consumable without sacrificing either.
 
-## JSON
+## Tooling
 
-TODO: example
-
-## YAML
-
-TODO: example
+[aasdd-cli](https://github.com/smithyai/aasdd-cli) provides `aasdd export` and `aasdd import` commands that convert between markdown and a JSON structured representation. This is not the only valid structured representation — any tool that can faithfully represent a spec's data and losslessly reconstruct it into a conforming markdown directory is equally valid. What matters is fidelity, not the schema.
 
 ## Notes
-
-- [aasdd-cli](https://github.com/smithyai/aasdd-cli) generates structured representations via `aasdd export`. The examples above will be populated from that output.
 - **Tables preserve their markdown structure** — `headers` and `rows` arrays mirror the original table columns, including backtick-wrapped identifiers and relative-path type links.
 - **Sub-abilities nest** under `sub_abilities`, mirroring the directory hierarchy.
 - **Enum types** use a Value/Meaning table instead of a Name/Type/Description properties table — the same distinction the markdown templates make.
