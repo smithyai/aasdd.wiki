@@ -8,7 +8,7 @@ A structured representation is valid if:
 
 - The conversion between structured and markdown is **lossless** — no spec construct is dropped, renamed, or reordered.
 - **Round-tripping** produces an identical result: structured → markdown → structured yields the same structured output.
-- The structured form captures every construct the markdown form does: spec metadata, abilities (including nesting), concepts (including domains and enums), decisions, scenarios, state machines, invariants, failure modes, idempotency, and custom sections.
+- The structured form captures every construct the markdown form does: spec metadata, abilities (including nesting), concepts (including domains and enums), decisions, scenarios, the state machine (if present), invariants, failure modes, idempotency, and custom sections.
 
 AASDD does not prescribe a schema. Any schema that satisfies the requirements above is equally valid. Tooling that operates on the structured form must be able to round-trip: structured → markdown → structured must produce an identical result.
 
@@ -25,5 +25,5 @@ Agents consume specs in their markdown form directly. A well-structured markdown
 - **Sub-abilities nest** under `sub_abilities`, mirroring the directory hierarchy.
 - **Enum types** use a Value/Meaning table instead of a Name/Type/Description properties table — the same distinction the markdown templates make.
 - **Custom sections** are preserved by `aasdd-cli` as an array of `{heading, content}` objects, maintaining round-trip fidelity for author-defined sections. Other tooling may handle them differently.
-- **Scenarios and state machines** appear as additional top-level arrays when present.
+- **Scenarios** appear as an additional top-level array when present. The **state machine**, if defined, appears as a top-level object.
 - **Paths are not stored** in the structured form — they are reconstructed from headings during import (PascalCase heading → kebab-case directory name).
