@@ -1,81 +1,85 @@
-[Authoring Specs with Agents](Authoring-Specs-with-Agents) explains why one-pass spec generation fails and why iterative authoring works. This page walks through the process step by step — starting from a rough idea and ending with a fully decomposed ability tree.
+[Authoring Specs with Agents](Authoring-Specs-with-Agents) explains why one-pass spec generation fails and why authoring one level at a time works. This page walks through the process as [PROCESS.md](https://github.com/smithyai/aasdd/blob/main/PROCESS.md) defines it — starting from a one-sentence idea and ending with a spec that passes the readiness gate.
 
-The example builds a spec for a **document indexer**: a tool that scans a directory of files, extracts their content, and builds a searchable index.
+The example builds a spec for a **document indexer**: a tool that scans a directory of files, extracts their content, and builds a searchable index. Every file shown is a valid v2 file; `aasdd verify` passes at every step.
 
-## Step 1: Start with what you know
+## Step 1: Vision first
 
-Before writing any spec files, you need enough clarity to state what the system does in one or two sentences. Not a formal requirements document — just enough to anchor the work.
+Before writing any ability, you need enough clarity to say what the system is for, what it deliberately will not do, and how anyone will know it worked. Not a requirements document — a paragraph and a few lines.
 
-> "A tool that takes a directory path, reads the files in it, and produces an index that maps words to the files that contain them."
-
-That's enough. Create `spec.md`:
+Create `spec.md`:
 
 ```markdown
-# Document Indexer
+## Document Indexer
 
+**AASDD:** v2
 **Version:** 0.1.0
-**AASDD:** 1
 
-## Summary
+Scans a directory of text files, extracts their content, and produces a searchable word-to-file index.
 
-Scans a directory of text-based files, extracts their content, and produces a searchable word-to-file index.
+### Purpose
 
-## Invariants
+For anyone with a folder of notes, docs, or transcripts who needs to find the files that mention a word without opening them one by one. It produces an index once, for one directory, so it can sit behind a search box or a build step.
 
-_None._
+### Non-Goals
+
+- Does not watch the directory for changes; every run indexes from scratch.
+- Does not rank results; a word maps to the files that contain it, unordered.
+- Does not read binary formats.
+
+### Success Criteria
+
+| Criterion                                                                        | Abilities | Scenarios |
+| -------------------------------------------------------------------------------- | --------- | --------- |
+| For any word in any indexed file, the index names every file that contains it.   | —         | —         |
+| A directory with no indexable files is reported as such rather than indexed as empty. | —    | —         |
+
+### Invariants
+
+_Pending._
 ```
 
-The version is `0.1.0` because nothing is established yet. The spec-level invariants section is empty — you don't know what must always hold about the entire system until you've thought through the abilities.
+The version is `0.1.0` because nothing is established. Success criteria have no abilities or scenarios yet — the `—` cells say so explicitly, and the spec verifies as a conformant draft. The spec-level invariants are `_Pending._`: you don't know what must always hold about the whole system until you have thought through its abilities.
+
+## Step 2: Root abilities as stubs
+
+Derive the root abilities from the success criteria: one for each distinct thing the system does for someone outside it. Both criteria are served by one thing — indexing a directory. Create `abilities/index-documents/ability.md` as a stub:
+
+```markdown
+## IndexDocuments
+
+Scans a directory of text files and produces a word-to-file index.
+
+### Inputs
+
+_Pending._
+
+### Outputs
+
+_Pending._
+
+### Invariants
+
+_Pending._
+
+### Failure Modes
+
+_Pending._
+```
+
+Name it in the Abilities column of both criteria. Now `aasdd verify` checks that every root ability serves a criterion and every criterion names one, and both hold.
 
 At this point the directory is:
 
 ```
 spec.md
+abilities/
+  index-documents/
+    ability.md
 ```
 
-## Step 2: Identify the root ability
+## Step 3: Sketch the level
 
-The summary tells you what the system does as a whole. That's your root ability. Create `abilities/index-documents/ability.md`:
-
-```markdown
-# Index Documents
-
-## Purpose
-
-Scans a directory of text-based files and produces a word-to-file index.
-
-### Inputs
-
-| Name           | Type | Description                    |
-| -------------- | ---- | ------------------------------ |
-| directory_path | text | Path to the directory to index |
-
-### Outputs
-
-| Name  | Type        | Description                               |
-| ----- | ----------- | ----------------------------------------- |
-| index | SearchIndex | Maps words to the files that contain them |
-
-### Invariants
-
-- Every file in the directory that contains indexable content appears in at least one index entry.
-
-### Failure Modes
-
-| Failure Mode      | Condition                                         | System Response                   |
-| ----------------- | ------------------------------------------------- | --------------------------------- |
-| DirectoryNotFound | `directory_path` does not exist or is not a directory | Return error identifying the path |
-```
-
-Two things happened:
-
-1. **You invented a type** — `SearchIndex`. You haven't defined it yet. That's fine. You know it needs to exist; its shape will become clear as you work through the abilities.
-
-2. **You wrote one invariant and one failure mode.** Both are imperfect. The invariant says "indexable content" but what counts as indexable? The failure mode covers only one error case. These gaps are expected at this stage — the spec will tell you where they are as you continue.
-
-## Step 3: Decompose
-
-Look at the root ability's purpose: "Scans a directory of text-based files and produces a word-to-file index." Count the distinct responsibilities:
+Look at the root's purpose: "Scans a directory of text files and produces a word-to-file index." Count the distinct responsibilities:
 
 1. **Scan the directory** — walk the filesystem to find files
 2. **Extract content** — read each file and get its text
@@ -83,297 +87,322 @@ Look at the root ability's purpose: "Scans a directory of text-based files and p
 
 Three responsibilities means three sub-abilities. This isn't a judgment call — the decomposition rule is direct: decompose when an ability's purpose spans more than one distinct responsibility.
 
-Create the three sub-ability directories. Start with the first.
-
-### Scan Directory
+Create the three sub-abilities as stubs (heading, purpose sentence, `_Pending._` in every required section), and write the parent's Composition — what the children are and what flows between them — before specifying any of them. The root's inputs and outputs are needed for the table, so give the root those two sections now and leave the rest pending:
 
 ```markdown
-# Scan Directory
-
-## Purpose
-
-Walks a directory and returns its list of files.
-
 ### Inputs
 
-| Name           | Type | Description                   |
-| -------------- | ---- | ----------------------------- |
-| directory_path | text | Path to the directory to scan |
+| Name             | Type | Description                     |
+| ---------------- | ---- | ------------------------------- |
+| `directory_path` | text | Path to the directory to index. |
 
 ### Outputs
 
-| Name  | Type             | Description                      |
-| ----- | ---------------- | -------------------------------- |
-| files | list of FilePath | All files found in the directory |
+| Name    | Type                                                          | Description                                |
+| ------- | ------------------------------------------------------------- | ------------------------------------------ |
+| `index` | [SearchIndex](../../concepts/index/concept.md#searchindex) | Maps words to the files that contain them. |
 
 ### Invariants
 
-- The output list contains only files, not subdirectories.
+_Pending._
 
 ### Failure Modes
 
-| Failure Mode      | Condition                                             | System Response                   |
-| ----------------- | ----------------------------------------------------- | --------------------------------- |
-| DirectoryNotFound | `directory_path` does not exist or is not a directory | Return error identifying the path |
-| EmptyDirectory    | `directory_path` contains no files                    | Return error indicating the directory is empty |
+_Pending._
+
+### Composition
+
+| Step | Ability          | Consumes                              | Produces   |
+| ---- | ---------------- | ------------------------------------- | ---------- |
+| 1    | `ScanDirectory`  | `directory_path` from parent          | `files`    |
+| 2    | `ExtractContent` | each `file` in `files` from step 1    | `content`  |
+| 3    | `BuildIndex`     | every `content` from step 2           | `index`    |
 ```
 
-**What you discovered:** A second type — `FilePath`. It will appear in multiple abilities so it deserves a concept definition. Also, the `DirectoryNotFound` failure mode from the root ability actually belongs here — the root ability delegates directory scanning, so this sub-ability owns that failure.
+**What you discovered:** You invented a type — `SearchIndex` — and linked it to a concept file that does not exist yet. That is fine for a moment, but `aasdd verify` will report the broken link, so create `concepts/index/concept.md` with a stub of the type before moving on. You also fixed the shape of the level: the index is built from all extracted content at once, not incrementally. That is a design decision, made visible by the table.
 
-**Question surfaced:** Should this scan subdirectories recursively? The purpose says "walks a directory" but doesn't specify depth. The spec just revealed a gap. Resolve it now.
-
-You decide: non-recursive, top-level files only. Update the invariant:
-
-```
-- The output list contains only files directly in `directory_path`, not in subdirectories.
-```
-
-This is the iterative process working. You didn't plan this decision — it emerged from trying to write a precise invariant.
-
-### Extract Content
+Then write the scenarios this level must satisfy, in `scenarios/`:
 
 ```markdown
-# Extract Content
+## Indexes a Folder of Notes
 
-## Purpose
+A directory of three text files produces an index in which every word maps to the files that contain it.
+
+> `IndexDocuments` → `ScanDirectory` → `ExtractContent` → `BuildIndex`
+
+- `ScanDirectory` returns three files.
+- `ExtractContent` is invoked once per file.
+- `BuildIndex` returns an index whose entries cover every word in the three files.
+
+### Example
+
+A folder holds meeting notes from three weeks. Searching the index for "roadmap" names the two files that mention it, and nothing else.
+```
+
+Fill the Scenarios column of the criterion this exercises. The other criterion — a directory with nothing indexable — needs a failure scenario, and the failure does not exist yet. Leave that cell `—` for now; the gate will remind you.
+
+**Review.** This is the point to stop and look, and it is the point a reviewer reads. Not the type tables: the Composition and the scenarios. Is the split right? Is "every word" the right promise, or should common words be dropped? That last question is a product choice the spec cannot settle on its own, so it becomes an open decision:
+
+```markdown
+## StopWords
+
+### Context
+
+`BuildIndex` maps every word in the extracted content to the files that contain it. Whether words like "the" and "and" belong in the index is a product choice.
+
+### Requirement
+
+The index must answer "which files mention this word" for every word a user would plausibly search for.
+
+### Options
+
+- Index every whitespace-delimited word; the index is larger and searches for common words return every file.
+- Drop a fixed list of stop words; the list is a concept type the spec defines.
+- Drop words that appear in every file; adaptive, but a word's presence in the index then depends on the corpus.
+
+### Decision
+
+_Open._
+```
+
+The reviewer closes it — say, option one, index everything — and the closed decision lands as an invariant on `BuildIndex` in the next step. Nothing was decided silently.
+
+## Step 4: Specify the children
+
+Now write each child's contract. Start with the first.
+
+### ScanDirectory
+
+```markdown
+## ScanDirectory
+
+Walks a directory and returns its files.
+
+### Inputs
+
+| Name             | Type | Description                    |
+| ---------------- | ---- | ------------------------------ |
+| `directory_path` | text | Path to the directory to scan. |
+
+### Outputs
+
+| Name    | Type                                                                   | Description                                        |
+| ------- | ---------------------------------------------------------------------- | -------------------------------------------------- |
+| `files` | list of [FilePath](../../../concepts/filesystem/concept.md#filepath) | Every file directly in the directory, in path order. |
+
+### Invariants
+
+- `files` contains only files directly in `directory_path`, not in subdirectories.
+- `files` contains no directories.
+
+### Failure Modes
+
+| Failure             | Condition                                              | Effect                      |
+| ------------------- | ------------------------------------------------------ | --------------------------- |
+| `DirectoryNotFound` | `directory_path` does not exist or is not a directory. | Error propagated to caller. |
+```
+
+**What you discovered:** A second type, `FilePath`, and a question: should the scan be recursive? The purpose says "walks a directory" but doesn't say how deep. In v1 you would have decided this in your head and written the invariant. In v2 the honest move is the one you made for stop words: an open decision, `DirectoryDepth`, with the options (top level only; recursive; recursive with a depth limit as an input). The reviewer closes it as top level only, and the first invariant above is the closed decision written into the contract. The decision file stays as the record of why.
+
+### ExtractContent
+
+```markdown
+## ExtractContent
 
 Reads a file and extracts its text content.
 
 ### Inputs
 
-| Name | Type     | Description      |
-| ---- | -------- | ---------------- |
-| file | FilePath | The file to read |
+| Name   | Type                                                         | Description       |
+| ------ | ------------------------------------------------------------ | ----------------- |
+| `file` | [FilePath](../../../concepts/filesystem/concept.md#filepath) | The file to read. |
 
 ### Outputs
 
-| Name    | Type          | Description                  |
-| ------- | ------------- | ---------------------------- |
-| content | ExtractedText | The text content of the file |
+| Name      | Type                                                                   | Description                    |
+| --------- | ---------------------------------------------------------------------- | ------------------------------ |
+| `content` | [ExtractedText](../../../concepts/filesystem/concept.md#extractedtext) | The text content of the file. |
 
 ### Invariants
 
-- The output `content` preserves all words from the file.
+- `content.source` equals `file`.
+- `content.text` contains every whitespace-delimited word of the file, in order.
 
 ### Failure Modes
 
-| Failure Mode      | Condition                                | System Response                              |
-| ----------------- | ---------------------------------------- | -------------------------------------------- |
-| UnsupportedFormat | File is not a recognized text format     | Return error identifying the file and format |
-| UnreadableFile    | File cannot be opened or read            | Return error identifying the file            |
+| Failure             | Condition                                | Effect                      |
+| ------------------- | ---------------------------------------- | --------------------------- |
+| `UnsupportedFormat` | The file extension is not `txt` or `md`. | Error propagated to caller. |
+| `UnreadableFile`    | The file cannot be opened or read.       | Error propagated to caller. |
 ```
 
-**What you discovered:** Three things:
+**What you discovered:** The first draft of the second invariant was "preserves all words," which is not checkable. Tightening it to "every whitespace-delimited word, in order" required deciding what a word is — and that decision is now in the contract rather than in someone's head. `UnsupportedFormat` names the formats; "a recognized text format" would have been another unstated value.
 
-1. Another new type: `ExtractedText`. It needs to hold the text of a file along with its source path — you'll need the path later for building the index.
-2. The invariant "preserves all words" is imprecise — what counts as a "word"? This will need tightening when you define the types.
-3. This ability might need decomposing further. It's doing two things: figuring out what format the file is in, and parsing it. But the purpose can still be stated in one sentence without ambiguity, and the contract is clear. **Don't decompose yet.** The rule is: stop when an ability's behavior can be stated without ambiguity in a sentence or two. If this gets more complex later (supporting many formats with different parsers), decompose then.
+This ability might need decomposing further — it detects a format and parses it. But its behavior can still be stated in one sentence without ambiguity, and the contract is clear. **Don't decompose yet.** Stop when an ability's behavior can be stated without ambiguity in a sentence or two.
 
-### Build Index
+### BuildIndex
 
 ```markdown
-# Build Index
+## BuildIndex
 
-## Purpose
-
-Constructs a word-to-file index from a list of extracted text content.
+Constructs a word-to-file index from extracted text.
 
 ### Inputs
 
-| Name     | Type                  | Description                       |
-| -------- | --------------------- | --------------------------------- |
-| contents | list of ExtractedText | Text content extracted from files |
+| Name       | Type                                                                           | Description                        |
+| ---------- | ------------------------------------------------------------------------------ | ---------------------------------- |
+| `contents` | list of [ExtractedText](../../../concepts/filesystem/concept.md#extractedtext) | Text content extracted from files. |
 
 ### Outputs
 
-| Name  | Type        | Description                               |
-| ----- | ----------- | ----------------------------------------- |
-| index | SearchIndex | Maps words to the files that contain them |
+| Name    | Type                                                             | Description                                |
+| ------- | ---------------------------------------------------------------- | ------------------------------------------ |
+| `index` | [SearchIndex](../../../concepts/index/concept.md#searchindex) | Maps words to the files that contain them. |
 
 ### Invariants
 
-- Every word appearing in any input `ExtractedText` maps to at least one file in the output `SearchIndex`.
-- No file appears in a word's entry unless that word appears in the file's content.
+- Every whitespace-delimited word in any `contents` entry, lowercased, is the `word` of exactly one entry in `index.entries`.
+- No file appears in a word's entry unless that word appears in that file's `text`.
+- Words are lowercased before indexing; no other normalization is applied.
 
 ### Failure Modes
 
-| Failure Mode | Condition           | System Response                              |
-| ------------ | ------------------- | -------------------------------------------- |
-| EmptyInput   | `contents` is empty | Return error indicating no content to index  |
+| Failure      | Condition            | Effect                      |
+| ------------ | -------------------- | --------------------------- |
+| `EmptyInput` | `contents` is empty. | Error propagated to caller. |
 ```
 
-**What you discovered:** The invariants here are precise and testable. This ability is a leaf — its behavior is clear and self-contained.
+The third invariant is the `StopWords` decision, closed as "index everything," written into the contract. This ability is a leaf — its behavior is clear and self-contained.
 
-Directory structure so far:
+## Step 5: Define the concept types
 
-```
-spec.md
-abilities/
-  index-documents/
-    ability.md
-    scan-directory/
-      ability.md
-    extract-content/
-      ability.md
-    build-index/
-      ability.md
-```
-
-## Step 4: Define the concept types
-
-You've invented types as you went: `SearchIndex`, `FilePath`, `ExtractedText`. Now group them into domains and define them.
-
-Two natural domains emerge:
-- **filesystem** — types about files and paths
-- **index** — types about the search index
+You invented types as you went: `SearchIndex`, `FilePath`, `ExtractedText`, and now `IndexEntry`. Group them into domains and define them. Two natural domains emerge: **filesystem** — files and paths; **index** — the search index.
 
 ```markdown
-# Filesystem domain
+## Filesystem domain
 
-## FilePath
+Types representing the files that are scanned and the text extracted from them.
+
+### FilePath
 
 A reference to a file in the scanned directory.
 
-### Properties
+#### Properties
 
-| Name      | Type | Description                            |
-| --------- | ---- | -------------------------------------- |
-| path      | text | The full path to the file              |
-| extension | text | The file extension (e.g., "md", "txt") |
+| Name        | Type | Description                                 |
+| ----------- | ---- | ------------------------------------------- |
+| `path`      | text | The full path to the file.                  |
+| `extension` | text | The file extension without the dot (`md`). |
 
-## ExtractedText
+### ExtractedText
 
 Text content extracted from a single file.
 
-### Properties
+#### Properties
 
-| Name    | Type     | Description                               |
-| ------- | -------- | ----------------------------------------- |
-| source  | FilePath | The file this text was extracted from      |
-| content | text     | The raw text content of the file           |
+| Name     | Type                  | Description                             |
+| -------- | --------------------- | --------------------------------------- |
+| `source` | [FilePath](#filepath) | The file this text was extracted from.  |
+| `text`   | text                  | The raw text content of the file.       |
 ```
 
 ```markdown
-# Index domain
+## Index domain
 
-## SearchIndex
+Types representing the search index.
+
+### SearchIndex
 
 A mapping of words to the files that contain them.
 
-### Properties
+#### Properties
 
-| Name    | Type               | Description              |
-| ------- | ------------------ | ------------------------ |
-| entries | list of IndexEntry | One entry per unique word |
+| Name      | Type                              | Description                |
+| --------- | --------------------------------- | -------------------------- |
+| `entries` | list of [IndexEntry](#indexentry) | One entry per unique word. |
 
-## IndexEntry
+### IndexEntry
 
 A single word and the files it appears in.
 
-### Properties
+#### Properties
 
-| Name  | Type             | Description                |
-| ----- | ---------------- | -------------------------- |
-| word  | text             | A normalized word          |
-| files | list of FilePath | Files containing this word |
+| Name    | Type                                                     | Description                     |
+| ------- | -------------------------------------------------------- | ------------------------------- |
+| `word`  | text                                                     | A lowercased word.              |
+| `files` | list of [FilePath](../filesystem/concept.md#filepath) | The files containing this word. |
 ```
 
-**What you discovered:** Writing the types revealed two things:
+Types sharpen invariants. Invariants reveal gaps in types. This loop is the core of iterative decomposition, and `aasdd verify` runs after every turn of it: every link resolves, every type is defined, every folder is named after its heading.
 
-1. `IndexEntry.word` says "normalized." That's a word-processing decision — lowercased? Stemmed? Stripped of punctuation? This needs an invariant on `build-index`. Go back and add it:
+## Step 6: Revisit the root
 
-   ```
-   - Words are normalized to lowercase before indexing.
-   ```
-
-2. `ExtractedText.content` is "raw text." But `extract-content`'s invariant says it "preserves all words." Now that you have the type, you can tighten it: "The output `content` contains every whitespace-delimited word from the source file."
-
-Types sharpen invariants. Invariants reveal gaps in types. This loop is the core of iterative decomposition.
-
-Directory structure:
-
-```
-spec.md
-abilities/
-  index-documents/
-    ability.md
-    scan-directory/
-      ability.md
-    extract-content/
-      ability.md
-    build-index/
-      ability.md
-concepts/
-  filesystem/
-    concept.md
-  index/
-    concept.md
-```
-
-## Step 5: Revisit the root
-
-With the sub-abilities defined, look back at `index-documents/ability.md`. Three things need updating:
-
-1. **Its `DirectoryNotFound` failure mode belongs on `scan-directory`**, where the directory access actually happens. Remove it from the root.
-
-2. **Its invariant** "every file…that contains indexable content" can now be sharpened. You've defined what "indexable" means through `extract-content`'s failure modes — a file is indexable if it isn't `UnsupportedFormat`. Update accordingly.
-
-3. **The root now delegates everything to its children.** Its purpose is orchestration: scan → extract → build. It doesn't do independent work, so it needs its own failure modes that only make sense at the orchestration level.
-
-Updated root:
+With the sub-abilities specified, look back at `IndexDocuments`. Its pending sections can be written now, and they are written at the orchestration level — things no child can know:
 
 ```markdown
-# Index Documents
-
-## Purpose
-
-Scans a directory of text-based files and produces a word-to-file index.
-
-### Inputs
-
-| Name           | Type | Description                    |
-| -------------- | ---- | ------------------------------ |
-| directory_path | text | Path to the directory to index |
-
-### Outputs
-
-| Name  | Type        | Description                               |
-| ----- | ----------- | ----------------------------------------- |
-| index | SearchIndex | Maps words to the files that contain them |
-
 ### Invariants
 
-- Every file in `directory_path` that is a recognized text format appears in at least one index entry.
-- Files with unrecognized formats are skipped without failing the entire operation.
+- Every file `ScanDirectory` returns whose extension is `txt` or `md` appears in at least one entry of `index`.
+- A file `ExtractContent` rejects with `UnsupportedFormat` is skipped; the run continues.
 
 ### Failure Modes
 
-| Failure Mode     | Condition                                              | System Response                            |
-| ---------------- | ------------------------------------------------------ | ------------------------------------------ |
-| NoIndexableFiles | All files in the directory have unrecognized formats   | Return error indicating no indexable files |
+| Failure             | Condition                                                   | Effect                                          |
+| ------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| `DirectoryNotFound` | `ScanDirectory` fails.                                      | Error propagated to caller; no index produced.  |
+| `NoIndexableFiles`  | Every file in the directory is rejected as unsupported.     | Error propagated to caller; no index produced.  |
 ```
 
-**What changed:** The root now has its own failure mode (`NoIndexableFiles`) that only makes sense at the orchestration level — individual sub-abilities can't know this, because each one processes a single file. The invariant about skipping unrecognized formats is a root-level policy decision.
+`NoIndexableFiles` only makes sense here — a child processes one file and cannot know the whole directory was unusable. The skipping rule is a root-level policy, and it was a question worth an open decision too; this walkthrough closes it inline.
 
-## Step 6: Know when to stop
+Now the second success criterion has its failure mode. Write the scenario:
 
-Every leaf ability passes the stopping test: its behavior can be stated without ambiguity in a sentence or two.
+```markdown
+## Nothing to Index
 
-- **scan-directory:** "Walk a directory and return its files." Clear.
-- **extract-content:** "Read a file and return its text." Clear.
-- **build-index:** "Map words to files from a list of extracted text." Clear.
+A directory whose files are all unsupported formats is reported as having nothing to index.
 
-If `extract-content` later grew to support PDF parsing, OCR, and format conversion, that one sentence would no longer be sufficient. At that point, decompose it — not before.
+> `IndexDocuments` → `ScanDirectory` → `ExtractContent` — UnsupportedFormat → `IndexDocuments` — NoIndexableFiles → `IndexDocuments`
+
+- `ScanDirectory` returns two files, both with the extension `pdf`.
+- `ExtractContent` rejects each with `UnsupportedFormat`.
+- `IndexDocuments` fails with `NoIndexableFiles`; `BuildIndex` is never invoked.
+```
+
+Fill the criterion's Scenarios column, write the spec-level invariants (they were pending), and write a scenario for `DirectoryNotFound` as well, because every root failure mode needs one.
+
+One more thing the root needs: `directory_path` crosses the system boundary, so it requires a transport decision. This tool is invoked from a shell, so the decision is short:
+
+```markdown
+## Invocation
+
+### Context
+
+`IndexDocuments` takes `directory_path` from outside the system, which requires choosing how callers invoke the tool and pass the path.
+
+### Requirement
+
+A way for a caller to name a directory and receive the index, or the failure that prevented it.
+
+### Decision
+
+CLI — the tool is invoked as `index <directory>`, the path is a positional argument, the index is written to stdout as one line per entry, and a failure is written to stderr with a non-zero exit code.
+```
+
+## Step 7: The gate
+
+Every leaf passes the stopping test — its behavior can be stated without ambiguity in a sentence or two. Every open decision is closed and written into a contract. Run `aasdd verify`; then set the version to `1.0.0` and run it again. At `1.0.0` the readiness conditions apply: no pending sections, no open decisions, every criterion with a scenario, every root failure mode in a trace, the Composition present on the one non-leaf ability. What it reports is what remains.
+
+When it reports nothing, run the test-derivation dry run described in [Readiness and the Implementation Run](Readiness-and-the-Implementation-Run). An agent derives every test from the spec alone; every question it cannot answer becomes an open decision. When it has none, the spec is ready, and the implementation run needs no review.
 
 ## The pattern
 
 Every step in this walkthrough followed the same loop:
 
-1. **Write the ability contract** — purpose, inputs, outputs.
-2. **Try to write invariants and failure modes** — discover what's underspecified.
-3. **Resolve the gap** — tighten the invariant, add a failure mode, define a type.
-4. **Check the decomposition rule** — does the purpose span more than one responsibility?
-5. **If yes, decompose and repeat from step 1** for each sub-ability.
-6. **If no, it's a leaf.** Move on.
+1. **Sketch the level** — sub-abilities as stubs, and the Composition that says what flows between them.
+2. **Trace it** — the scenarios the level must satisfy, including its failures.
+3. **Review the shape** — against the scenarios and the Composition, closing the open decisions surfaced so far.
+4. **Specify** — contracts for each child, concept types as they emerge, and an open decision for every choice the contract cannot make on its own.
+5. **Recurse** into each child that spans more than one responsibility; stop where the behavior fits in a sentence or two.
 
-Types emerge from ability contracts. Invariants sharpen when types are defined. Gaps surface when you try to write precise conditions. The spec builds itself incrementally — each piece informs the next.
+Types emerge from ability contracts. Invariants sharpen when types are defined. Questions surface when you try to write precise conditions, and they land as open decisions rather than assumptions. The spec builds itself incrementally — each piece informs the next — and the gate tells you, mechanically, when it is done.

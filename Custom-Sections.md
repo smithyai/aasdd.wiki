@@ -4,10 +4,10 @@ Any spec file (`spec.md`, `ability.md`, `concept.md`, `scenario.md`, `state-mach
 
 Custom sections follow two rules:
 
-1. **Position.** They must appear after all required and recognized optional sections. A custom section interleaved with required sections violates the file templates defined in [CONVENTIONS.md](https://github.com/smithyai/aasdd/blob/main/CONVENTIONS.md), which fix section order.
+1. **Position.** They must appear after all required and recognized optional sections. In an `ability.md` that means after Inputs, Outputs, Invariants, Failure Modes, Idempotency, and Composition; in a `decision.md` after Context, Requirement, Options, and Decision; in a `scenario.md` after the Example. A custom section interleaved with recognized sections violates the file templates defined in [CONVENTIONS.md](https://github.com/smithyai/aasdd/blob/main/CONVENTIONS.md), which fix section order, and `aasdd verify` reports it.
 2. **No methodology semantics.** The methodology does not define, interpret, or enforce them. How tooling handles custom sections is up to the tooling — [aasdd-cli](https://github.com/smithyai/aasdd-cli) preserves them as raw markdown during round-trip operations, but other parsers are free to map them to structured data, ignore them, or handle them however they choose.
 
-Beyond this, custom sections have no constraints — name them anything, put any markdown content in them.
+Beyond this, custom sections have no constraints — name them anything, put any markdown content in them. A custom section's content is never a placeholder: `_None._`, `_Pending._`, and `_Open._` have meaning only in recognized sections.
 
 ## When to use them
 
@@ -15,7 +15,7 @@ Custom sections are for supplementary material that is useful alongside the spec
 
 ### Figures and diagrams
 
-An ability with sub-abilities may benefit from a diagram showing the data flow:
+An ability with sub-abilities may benefit from a diagram of the flow its Composition table defines:
 
 ````markdown
 ### Decomposition
@@ -30,7 +30,7 @@ graph TD
 ```
 ````
 
-This is not a methodology construct — it is a visual aid. The spec's authority comes from the ability contracts and directory structure, not from diagrams. But diagrams are useful for orientation, and custom sections give them a home.
+This is not a methodology construct — it is a visual aid. The data flow itself belongs in the Composition section, which is what tooling and implementing agents read; a diagram that disagrees with the Composition table is wrong, not authoritative.
 
 ### Implementation notes
 
@@ -67,6 +67,6 @@ In v4, `status` was a free-text field. In v5, it is an enum. Implementations mig
 
 ## What custom sections are not
 
-Custom sections do not replace required sections. If information belongs in an invariant, a failure mode, or a type definition, it must go there — not in a custom section. A custom section with behavioral rules that should be invariants is a spec that is incomplete, not a spec that uses custom sections well.
+Custom sections do not replace required sections. If information belongs in an invariant, a failure mode, a type definition, or a decision, it must go there — not in a custom section. A custom section with behavioral rules that should be invariants is a spec that is incomplete, not a spec that uses custom sections well. An open question parked in a Notes section is invisible to the readiness gate; the same question as an open decision is counted.
 
 Custom sections also do not carry test obligations. The methodology defines test obligations for invariants, failure modes, scenarios, and idempotency. Nothing in a custom section generates a test.
